@@ -1,0 +1,282 @@
+// ============================================
+// LE PROBLEME DU SAC A DOS - Force Brute
+// Programme EduCode
+// ============================================
+
+// ============================================
+// DONNEES
+// ============================================
+
+nb_objets est une constante vaut 10
+capacite est une constante vaut 10
+
+noms est un tableau
+noms[0] vaut 'Ordinateur'
+noms[1] vaut 'Appareil photo'
+noms[2] vaut 'Tablette'
+noms[3] vaut 'Livre'
+noms[4] vaut 'Chargeur'
+noms[5] vaut 'Casque audio'
+noms[6] vaut 'Drone'
+noms[7] vaut 'Trousse'
+noms[8] vaut 'Bouteille'
+noms[9] vaut 'Veste'
+
+poids est un tableau
+poids[0] vaut 4
+poids[1] vaut 3
+poids[2] vaut 2
+poids[3] vaut 1
+poids[4] vaut 1
+poids[5] vaut 2
+poids[6] vaut 5
+poids[7] vaut 1
+poids[8] vaut 2
+poids[9] vaut 3
+
+valeurs est un tableau
+valeurs[0] vaut 10
+valeurs[1] vaut 8
+valeurs[2] vaut 6
+valeurs[3] vaut 3
+valeurs[4] vaut 2
+valeurs[5] vaut 5
+valeurs[6] vaut 12
+valeurs[7] vaut 2
+valeurs[8] vaut 3
+valeurs[9] vaut 6
+
+// ============================================
+// FONCTIONS
+// ============================================
+
+fonction bitActif(masque, i)
+  bit est un nombre
+  bit vaut 1
+  j est un nombre
+  pour j de 0 à i - 1
+    bit vaut bit * 2
+  fin pour
+  retourne (masque / bit) % 2 >= 1
+fin fonction
+
+fonction poidsMasque(masque)
+  total est un nombre
+  total vaut 0
+  i est un nombre
+  pour i de 0 à nb_objets - 1
+    si bitActif(masque, i) alors
+      total ajoute poids[i]
+    fin si
+  fin pour
+  retourne total
+fin fonction
+
+fonction valeurMasque(masque)
+  total est un nombre
+  total vaut 0
+  i est un nombre
+  pour i de 0 à nb_objets - 1
+    si bitActif(masque, i) alors
+      total ajoute valeurs[i]
+    fin si
+  fin pour
+  retourne total
+fin fonction
+
+fonction puissance2(n)
+  res est un nombre
+  res vaut 1
+  i est un nombre
+  pour i de 0 à n - 1
+    res vaut res * 2
+  fin pour
+  retourne res
+fin fonction
+
+// ============================================
+// PROCEDURES
+// ============================================
+
+procédure afficherObjets()
+  affiche repeter_texte('=', 58)
+  affiche '  OBJETS DISPONIBLES  |  Capacite : ' + capacite + ' kg'
+  affiche repeter_texte('=', 58)
+  affiche '  N  | Objet            | Poids | Valeur | Ratio'
+  affiche repeter_texte('-', 58)
+  i est un nombre
+  total_poids est un nombre
+  total_poids vaut 0
+  total_valeur est un nombre
+  total_valeur vaut 0
+  pour i de 0 à nb_objets - 1
+    r est un nombre
+    r vaut arrondi(valeurs[i] * 10 / poids[i]) / 10
+    affiche '  ' + i + '  | ' + noms[i] + repeter_texte(' ', 17 - longueur(noms[i])) + '| ' + poids[i] + ' kg  |   ' + valeurs[i] + '    |  ' + r
+    total_poids ajoute poids[i]
+    total_valeur ajoute valeurs[i]
+  fin pour
+  affiche repeter_texte('-', 58)
+  affiche '  Total : ' + total_poids + ' kg  |  Valeur totale : ' + total_valeur
+  affiche '  Capacite du sac : ' + capacite + ' kg  ->  On ne peut pas tout prendre !'
+  affiche repeter_texte('=', 58)
+fin procédure
+
+procédure dessinerSac(masque, titre)
+  p est un nombre
+  p vaut poidsMasque(masque)
+  v est un nombre
+  v vaut valeurMasque(masque)
+  affiche ''
+  affiche '  ' + titre
+  affiche '  +========================+'
+  affiche '  |      SAC A DOS         |'
+  affiche '  +------------------------+'
+  i est un nombre
+  pour i de 0 à nb_objets - 1
+    si bitActif(masque, i) alors
+      affiche '  |  [+] ' + noms[i] + repeter_texte(' ', 16 - longueur(noms[i])) + '|'
+    fin si
+  fin pour
+  affiche '  +------------------------+'
+  affiche '  |  Poids  : ' + p + ' kg' + repeter_texte(' ', 11 - longueur('' + p)) + '|'
+  affiche '  |  Valeur : ' + v + repeter_texte(' ', 13 - longueur('' + v)) + '|'
+  affiche '  +========================+'
+  affiche ''
+fin procédure
+
+procédure afficherCombinaison(masque, num, total)
+  p est un nombre
+  p vaut poidsMasque(masque)
+  v est un nombre
+  v vaut valeurMasque(masque)
+  objets est un texte
+  objets vaut ''
+  i est un nombre
+  pour i de 0 à nb_objets - 1
+    si bitActif(masque, i) alors
+      si longueur(objets) > 0 alors
+        objets vaut objets + ', '
+      fin si
+      objets vaut objets + noms[i]
+    fin si
+  fin pour
+  si longueur(objets) = 0 alors
+    objets vaut '(sac vide)'
+  fin si
+  si p <= capacite alors
+    affiche '#' + num + '/' + total + ' | ' + p + 'kg | val=' + v + ' | OK | ' + objets
+  sinon
+    affiche '#' + num + '/' + total + ' | ' + p + 'kg | val=' + v + ' | LOURD | ' + objets
+  fin si
+fin procédure
+
+procédure forceBrute()
+  affiche ''
+  affiche repeter_texte('=', 58)
+  affiche '  FORCE BRUTE - Toutes les combinaisons'
+  affiche repeter_texte('=', 58)
+  affiche ''
+
+  nb_combinaisons est un nombre
+  nb_combinaisons vaut puissance2(nb_objets)
+
+  affiche '  Nombre d objets    : ' + nb_objets
+  affiche '  Combinaisons       : 2^' + nb_objets + ' = ' + nb_combinaisons
+  affiche '  Capacite du sac    : ' + capacite + ' kg'
+  affiche ''
+
+  meilleur_masque est un nombre
+  meilleur_masque vaut 0
+  meilleure_valeur est un nombre
+  meilleure_valeur vaut 0
+  nb_valides est un nombre
+  nb_valides vaut 0
+  nb_invalides est un nombre
+  nb_invalides vaut 0
+
+  affiche repeter_texte('-', 58)
+  affiche '  Detail de toutes les combinaisons :'
+  affiche repeter_texte('-', 58)
+  affiche ''
+
+  masque est un nombre
+  pour masque de 0 à nb_combinaisons - 1
+    p est un nombre
+    p vaut poidsMasque(masque)
+    v est un nombre
+    v vaut valeurMasque(masque)
+    appelle afficherCombinaison(masque, masque + 1, nb_combinaisons)
+    si p <= capacite alors
+      nb_valides ajoute 1
+      si v > meilleure_valeur alors
+        meilleure_valeur vaut v
+        meilleur_masque vaut masque
+      fin si
+    sinon
+      nb_invalides ajoute 1
+    fin si
+  fin pour
+
+  affiche ''
+  affiche repeter_texte('=', 58)
+  affiche '  BILAN DE LA RECHERCHE'
+  affiche repeter_texte('=', 58)
+  affiche '  Combinaisons testees   : ' + nb_combinaisons
+  affiche '  Combinaisons valides   : ' + nb_valides
+  affiche '  Combinaisons invalides : ' + nb_invalides
+  affiche '  Meilleure valeur       : ' + meilleure_valeur
+  affiche repeter_texte('=', 58)
+
+  // Solution optimale
+  appelle dessinerSac(meilleur_masque, 'SOLUTION OPTIMALE')
+
+  // Toutes les solutions avec valeur maximale
+  nb_opt est un nombre
+  nb_opt vaut 0
+  pour masque de 0 à nb_combinaisons - 1
+    si poidsMasque(masque) <= capacite et valeurMasque(masque) = meilleure_valeur alors
+      nb_opt ajoute 1
+    fin si
+  fin pour
+
+  si nb_opt > 1 alors
+    affiche '  -- ' + nb_opt + ' solutions atteignent la valeur maximale --'
+    affiche ''
+    i est un nombre
+    i vaut 0
+    pour masque de 0 à nb_combinaisons - 1
+      si poidsMasque(masque) <= capacite et valeurMasque(masque) = meilleure_valeur alors
+        i ajoute 1
+        appelle dessinerSac(masque, 'Solution optimale ' + i + '/' + nb_opt)
+      fin si
+    fin pour
+  fin si
+fin procédure
+
+// ============================================
+// PROGRAMME PRINCIPAL
+// ============================================
+
+affiche ''
+affiche '  *** SAC A DOS - FORCE BRUTE ***'
+affiche '  Maximiser la valeur sans depasser ' + capacite + ' kg'
+affiche ''
+
+appelle afficherObjets()
+affiche ''
+appelle forceBrute()
+
+affiche repeter_texte('*', 58)
+affiche '  CONCLUSION'
+affiche repeter_texte('*', 58)
+affiche ''
+affiche '  Force brute : solution GARANTIE optimale.'
+affiche '  Limite : 2^N combinaisons a tester.'
+affiche ''
+affiche '  10 objets ->     1 024 combinaisons  OK'
+affiche '  20 objets ->  1 048 576 combinaisons lent'
+affiche '  30 objets ->  1 milliard             tres lent'
+affiche '  50 objets ->  1 000 mrd de mrd       impossible'
+affiche ''
+affiche '  Fin du programme.'
